@@ -1,106 +1,74 @@
 # Global Job Signal Radar
 
-A production-oriented lead-generation platform for freelancers who want to find small online jobs, local business gigs, and foreigner-friendly hiring signals worldwide.
+Global Job Signal Radar is now structured as a Micro-SaaS for freelancers who want to discover small online gigs, local hiring signals, and remote-friendly jobs worldwide.
 
-## What it does
+## SaaS features included
 
-- Search any country or city
-- Surface jobs, small gigs, and local hiring signals
-- Prioritize recent opportunities
-- Extract contact details and fallback contact links
-- Score leads from 0-100
-- Generate outreach messages for each lead
-- Export search results as CSV or JSON
-- Cache recent queries and apply simple in-memory rate limiting
+- User authentication with signup, login, logout, and password reset token flow
+- SQLite-backed persistence for users, sessions, searches, leads, and subscriptions
+- Credit-based plans
+  - Starter: free, 10 leads per day
+  - Pro: $19/month, 200 leads per month
+  - Agency: $49/month, 1000 leads per month
+- Dashboard with account stats, lead search, saved leads, exports, and outreach generation
+- Lead discovery engine with scoring, dedupe, translation hook, contact enrichment, and background collection
+- Stripe-ready billing service abstraction with upgrade endpoints
+- Docker and env-based deployment setup for Render or Railway
 
-## Current implementation status
+## Runtime requirement
 
-This repository is structured for production deployment and extension, but the sandbox used to build it does not have internet access. Because of that, the provider system is implemented as a live-ready architecture with deterministic source adapters and sample data instead of direct scraping of Indeed, LinkedIn, Craigslist, OLX, Gumtree, Google Maps, Yelp, and other sites.
+- Node.js 22+
 
-To connect real live sources, plug Playwright or fetch-based crawlers into the provider layer.
+Reason: the app uses the built-in `node:sqlite` module for SQLite development storage.
 
-## Run locally
+## Quick start
 
-Requirements:
-
-- Node.js 18+
-
-Steps:
-
-1. Copy `.env.example` to `.env`
-2. Start the server:
+1. Copy [.env.example](C:/Users/amits/OneDrive/Documents/New%20project/.env.example) to `.env`
+2. Start the app:
 
 ```bash
 node src/server.js
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+3. Open [http://localhost:3000](http://localhost:3000)
 
-## Environment variables
+## Main pages
 
-See [.env.example](C:/Users/amits/OneDrive/Documents/New%20project/.env.example)
+- [Landing page](C:/Users/amits/OneDrive/Documents/New%20project/public/index.html)
+- [Login page](C:/Users/amits/OneDrive/Documents/New%20project/public/login.html)
+- [Signup page](C:/Users/amits/OneDrive/Documents/New%20project/public/signup.html)
+- [Dashboard](C:/Users/amits/OneDrive/Documents/New%20project/public/dashboard.html)
 
-Key values:
+## Core backend files
 
-- `PORT`
-- `HOST`
-- `CACHE_TTL_MS`
-- `RATE_LIMIT_WINDOW_MS`
-- `RATE_LIMIT_MAX_REQUESTS`
-- `DEFAULT_DAYS_BACK`
-- `MAX_RESULTS`
+- [HTTP server and routes](C:/Users/amits/OneDrive/Documents/New%20project/src/server.js)
+- [Discovery engine](C:/Users/amits/OneDrive/Documents/New%20project/src/engine/discoveryEngine.js)
+- [SQLite bootstrap](C:/Users/amits/OneDrive/Documents/New%20project/src/db/client.js)
+- [SQLite schema](C:/Users/amits/OneDrive/Documents/New%20project/src/db/schema.sql)
+- [User service](C:/Users/amits/OneDrive/Documents/New%20project/src/services/userService.js)
+- [Lead storage service](C:/Users/amits/OneDrive/Documents/New%20project/src/services/leadStoreService.js)
+- [Billing service](C:/Users/amits/OneDrive/Documents/New%20project/src/services/billingService.js)
+- [Background collector](C:/Users/amits/OneDrive/Documents/New%20project/src/services/collectorService.js)
 
-## API
+## API endpoints
 
-### Search
+- `POST /signup`
+- `POST /login`
+- `POST /logout`
+- `POST /reset-password/request`
+- `POST /reset-password/confirm`
+- `GET|POST /search`
+- `GET /leads`
+- `GET /export?format=csv`
+- `GET /export?format=json`
+- `POST /outreach`
+- `GET /me`
+- `POST /billing/checkout`
+- `POST /billing/upgrade-simulate`
 
-`GET /search?location=Germany&daysBack=7&includeJobs=true&includeGigs=true`
+## Stripe note
 
-`POST /search`
-
-```json
-{
-  "location": "Germany",
-  "daysBack": 7,
-  "includeJobs": true,
-  "includeGigs": true,
-  "mode": "auto"
-}
-```
-
-### Export
-
-- `POST /export?format=csv`
-- `POST /export?format=json`
-- `GET /export?location=Dubai&format=csv`
-
-### Outreach message
-
-`POST /outreach-message`
-
-```json
-{
-  "location": "Dubai",
-  "lead": {
-    "companyOrBusinessName": "Sweet Crumb Bakery",
-    "countryOrCity": "Dubai, UAE",
-    "jobTaskTitle": "WordPress fixes for bakery menu site",
-    "shortDescription": "Small business wants website text changes.",
-    "contactPersonName": "Mariam Hassan"
-  }
-}
-```
-
-## Architecture
-
-- [src/server.js](C:/Users/amits/OneDrive/Documents/New%20project/src/server.js): HTTP server, routing, export endpoints, rate limiting
-- [src/engine/discoveryEngine.js](C:/Users/amits/OneDrive/Documents/New%20project/src/engine/discoveryEngine.js): orchestration, cache, enrichment, scoring
-- [src/providers/index.js](C:/Users/amits/OneDrive/Documents/New%20project/src/providers/index.js): provider registry
-- [src/providers/aggregatorProvider.js](C:/Users/amits/OneDrive/Documents/New%20project/src/providers/aggregatorProvider.js): job boards and classifieds source generation layer
-- [src/providers/localBusinessProvider.js](C:/Users/amits/OneDrive/Documents/New%20project/src/providers/localBusinessProvider.js): local business signals
-- [src/providers/playwrightProvider.template.js](C:/Users/amits/OneDrive/Documents/New%20project/src/providers/playwrightProvider.template.js): live browser scraping extension point
-- [public/index.html](C:/Users/amits/OneDrive/Documents/New%20project/public/index.html): Tailwind UI
-- [public/app.js](C:/Users/amits/OneDrive/Documents/New%20project/public/app.js): search, export, outreach generation
+The project includes a Stripe-ready service layer, but because this sandbox has no network access or package installation, the checkout flow currently returns a development upgrade path unless real Stripe credentials and checkout logic are wired in.
 
 ## Deployment
 
@@ -113,13 +81,11 @@ docker run -p 3000:3000 --env-file .env global-job-signal-radar
 
 ### Render / Railway
 
-Use:
-
-- Build command: none required
+- Runtime: Node 22+
 - Start command: `node src/server.js`
-- Runtime: Node 18+
+- Persistent disk: mount `/app/data` or set `DB_PATH` to a persistent volume
 - Add env vars from `.env.example`
 
-## Next production step
+## Current limitation in this workspace
 
-Integrate real providers for each target site, add proxy-aware crawling if needed, and replace the language and search stubs with live translation and browser automation.
+I could not run the app here because this sandbox does not have Node installed. The code is written for a real Node 22 environment, but it is unexecuted in this session.

@@ -1,13 +1,13 @@
 {
-  "name": "global-job-microtask-discovery-engine",
-  "version": "2.0.0",
-  "description": "Production-oriented global freelancer lead discovery platform",
+  "name": "global-job-signal-radar",
+  "version": "3.0.0",
+  "description": "Micro-SaaS platform for global freelancer lead discovery",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "license": "MIT"
 }

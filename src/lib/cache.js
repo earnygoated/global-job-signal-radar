@@ -13,11 +13,7 @@ class QueryCache {
   get(input) {
     const key = this.createKey(input);
     const entry = this.store.get(key);
-    if (!entry) {
-      return null;
-    }
-
-    if (Date.now() > entry.expiresAt) {
+    if (!entry || Date.now() > entry.expiresAt) {
       this.store.delete(key);
       return null;
     }
@@ -26,8 +22,7 @@ class QueryCache {
   }
 
   set(input, value) {
-    const key = this.createKey(input);
-    this.store.set(key, {
+    this.store.set(this.createKey(input), {
       value,
       expiresAt: Date.now() + this.ttlMs
     });

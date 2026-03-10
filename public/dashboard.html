@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - Global Job Signal Radar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-slate-950 text-white">
+    <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,_rgba(16,185,129,0.14),_transparent_25%),radial-gradient(circle_at_top_right,_rgba(59,130,246,0.14),_transparent_24%),linear-gradient(180deg,_#020617_0%,_#0f172a_100%)]"></div>
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <header class="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-white/10 bg-white/5 px-6 py-4 backdrop-blur">
+        <div>
+          <div class="text-xs uppercase tracking-[0.35em] text-emerald-300">Dashboard</div>
+          <div class="mt-1 text-2xl font-semibold">Global Job Signal Radar</div>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button data-plan="pro" class="upgrade-btn rounded-2xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-2 text-sm">Upgrade to Pro</button>
+          <button data-plan="agency" class="upgrade-btn rounded-2xl border border-cyan-400/30 bg-cyan-400/10 px-4 py-2 text-sm">Upgrade to Agency</button>
+          <button id="logoutButton" class="rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm">Logout</button>
+        </div>
+      </header>
+
+      <section class="mt-6 grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+        <div class="space-y-6">
+          <div class="rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur">
+            <h2 class="text-lg font-semibold">Account</h2>
+            <div id="accountCards" class="mt-4 grid gap-3"></div>
+          </div>
+          <div class="rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur">
+            <h2 class="text-lg font-semibold">Search</h2>
+            <form id="searchForm" class="mt-4 space-y-4">
+              <input id="location" required placeholder="Germany, Dubai, Canada, London, Singapore" class="w-full rounded-2xl border border-white/10 bg-slate-950/60 px-4 py-3" />
+              <div class="grid gap-4 sm:grid-cols-2">
+                <select id="daysBack" class="rounded-2xl border border-white/10 bg-slate-950/60 px-4 py-3">
+                  <option value="1">24 hours</option>
+                  <option value="3">3 days</option>
+                  <option value="7" selected>7 days</option>
+                  <option value="30">30 days</option>
+                </select>
+                <select id="mode" class="rounded-2xl border border-white/10 bg-slate-950/60 px-4 py-3">
+                  <option value="auto">Auto</option>
+                  <option value="sample">Sample</option>
+                </select>
+              </div>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <label class="flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-950/50 px-4 py-3 text-sm"><input id="includeJobs" type="checkbox" checked />Include jobs</label>
+                <label class="flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-950/50 px-4 py-3 text-sm"><input id="includeGigs" type="checkbox" checked />Include small gigs</label>
+              </div>
+              <button class="w-full rounded-2xl bg-emerald-500 px-4 py-3 font-semibold text-slate-950">Run lead discovery</button>
+            </form>
+            <div class="mt-4 flex gap-3">
+              <button id="exportCsv" class="rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm">Export CSV</button>
+              <button id="exportJson" class="rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm">Export JSON</button>
+            </div>
+            <div id="status" class="mt-4 text-sm text-slate-300"></div>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur">
+            <div class="flex items-center justify-between gap-4">
+              <h2 class="text-lg font-semibold">Lead results</h2>
+              <div id="summary" class="text-sm text-slate-300">No search yet.</div>
+            </div>
+            <div class="mt-4 overflow-x-auto">
+              <table class="min-w-full text-sm">
+                <thead class="text-left text-slate-400">
+                  <tr>
+                    <th class="px-3 py-2">Title</th>
+                    <th class="px-3 py-2">Company</th>
+                    <th class="px-3 py-2">Type</th>
+                    <th class="px-3 py-2">Budget</th>
+                    <th class="px-3 py-2">Score</th>
+                    <th class="px-3 py-2">Contact</th>
+                    <th class="px-3 py-2">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="resultsBody" class="divide-y divide-white/10"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid gap-6 lg:grid-cols-2">
+            <div class="rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur">
+              <div class="flex items-center justify-between">
+                <h2 class="text-lg font-semibold">Saved leads JSON</h2>
+              </div>
+              <pre id="jsonOutput" class="mt-4 max-h-[28rem] overflow-auto rounded-2xl border border-white/10 bg-slate-950/60 p-4 text-xs"></pre>
+            </div>
+            <div class="rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur">
+              <div class="flex items-center justify-between">
+                <h2 class="text-lg font-semibold">Outreach</h2>
+                <button id="copyMessage" class="rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm">Copy</button>
+              </div>
+              <div id="messageMeta" class="mt-3 text-sm text-slate-400">Generate an outreach message from any lead.</div>
+              <textarea id="outreachOutput" readonly class="mt-4 h-80 w-full rounded-2xl border border-white/10 bg-slate-950/60 p-4 text-sm"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="/dashboard.js"></script>
+  </body>
+</html>
